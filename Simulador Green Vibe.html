@@ -1,0 +1,311 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Simulador Green Vibe</title>
+<meta name="claude:search" content="Simulador de producción de alfajores y brownies proteicos Green Vibe. Se ajusta la demanda y se ven el plan agregado, la programación en una máquina con diagrama de Gantt y el MRP. Tablero verde con pestañas y gráficos.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: cabecera verde, panel de demanda, pestañas, tarjetas con tablas y gráficos */
+:root{--bg:#f1f6f2;--card:#fff;--ink:#14261d;--mut:#587064;--line:#d9e6dd;--acc:#12764c;--soft:#e3f1e8;--band:#0f3d2a;--bandink:#eef8f1;
+--p1:#12764c;--p2:#e27c1e;--p3:#6552c4;--alf:#c98a12;--bro:#7a4a32;--bad:#b3362b;--badbg:#fbeae7;--warnbg:#fdf3dc;--warn:#875800;
+--disp:'Fraunces',Georgia,serif;--body:'Figtree',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1612;--card:#17221c;--ink:#e6f2ea;--mut:#93ab9e;--line:#293a31;--acc:#4cc38a;--soft:#1f3329;--band:#0a2c1e;--bandink:#e6f6ec;--p1:#2fa872;--p2:#d9752f;--p3:#8b7be8;--alf:#d39a2a;--bro:#b0765a;--bad:#ff8c7f;--badbg:#3a1f1c;--warnbg:#362c14;--warn:#f0c463;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1612;--card:#17221c;--ink:#e6f2ea;--mut:#93ab9e;--line:#293a31;--acc:#4cc38a;--soft:#1f3329;--band:#0a2c1e;--bandink:#e6f6ec;--p1:#2fa872;--p2:#d9752f;--p3:#8b7be8;--alf:#d39a2a;--bro:#b0765a;--bad:#ff8c7f;--badbg:#3a1f1c;--warnbg:#362c14;--warn:#f0c463;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--body);font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{background:var(--band);color:var(--bandink);padding-block:26px 22px;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 26px)}
+h1,h2,h3{font-family:var(--disp);margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.1}
+header p{margin:6px 0 0;opacity:.85;max-width:62ch}
+h2{font-size:21px} h3{font-size:16px}
+main{padding-block:18px 48px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{justify-content:space-between}
+.mut{color:var(--mut)} small{font-size:12px}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:600}
+button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--card)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input[type=number],select{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:5px 7px;width:100%;min-width:0}
+input[type=range]{accent-color:var(--acc);width:100%}
+.months{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px}
+.months label{font-size:12px;color:var(--mut);font-weight:600}
+.months input.ch{border-color:var(--p2);background:var(--warnbg)}
+.sl{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;padding-block:8px;display:flex;gap:8px;flex-wrap:wrap}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.tile.best{border:2px solid var(--acc);background:var(--soft)}
+.big{font:700 28px/1.2 var(--disp)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.scroll{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+th,td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+th{color:var(--mut);font-weight:600}
+tr.tot td{font-weight:700;border-top:2px solid var(--line)}
+td.neg{color:var(--bad);font-weight:600}
+td input[type=number]{width:64px;text-align:right}
+.note{background:var(--warnbg);color:var(--warn);border-radius:9px;padding:9px 12px}
+.err{background:var(--badbg);color:var(--bad);border-radius:9px;padding:9px 12px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mut)}
+svg{display:block;width:100%;height:auto} svg text{fill:var(--mut);font:11px var(--body)}
+.chartbox{overflow-x:auto}.chartbox svg{min-width:560px}
+.bom{display:flex;flex-direction:column;gap:8px}
+.bom .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bom button{font-weight:500;font-size:12px;padding:4px 10px}
+.gantt{display:flex;height:64px;gap:2px;min-width:520px}
+.job{display:flex;flex-direction:column;justify-content:center;align-items:center;border-radius:5px;color:#fff;font-weight:700;min-width:0;line-height:1.25;font-size:13px}
+.job.late{box-shadow:inset 0 -7px 0 var(--bad)}
+.seq{display:flex;flex-wrap:wrap;gap:8px}
+.seq div{border:1px solid var(--line);border-radius:9px;padding:4px;display:flex;gap:4px;align-items:center}
+.seq button{padding:1px 9px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--card);padding:6px 10px;border-radius:7px;font-size:12px;z-index:20;white-space:pre-line}
+summary{cursor:pointer;font-weight:600}
+.params{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+.issues li{margin-bottom:10px;max-width:80ch}
+</style>
+<header><div class="wrap"><h1>Green Vibe, simulador de producción</h1>
+<p>Alfajores y brownies proteicos: plan de inventario, programación en una máquina y MRP, cargados con los datos de tus tres archivos.</p></div></header>
+<main class="wrap">
+<section class="card">
+ <div class="row between"><h2>Demanda</h2>
+  <div class="row"><button id="reset">Restaurar datos reales</button></div></div>
+ <div class="sl">
+  <label>Variar toda la demanda: <b id="pctL"></b><input type="range" id="pct" min="-50" max="100" step="1"></label>
+  <label>Mezcla de productos: <b id="mixL"></b><input type="range" id="mix" min="0" max="100" step="1"></label>
+ </div>
+ <div class="months" id="months"></div>
+ <div class="mut" id="demSum"></div>
+</section>
+<nav id="tabs"></nav>
+<div id="view" style="display:flex;flex-direction:column;gap:16px;min-width:0"></div>
+</main>
+<div id="tip" hidden></div>
+<script>
+const DATA={"alf": [{"name": "ALFAJOR PROTEICO", "lvl": 0, "parent": "", "inv": 200.0, "ss": 0.0, "rec": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 0, "fc": 0, "pct": 0.0}, {"name": "TAPAS", "lvl": 1, "parent": "ALFAJOR PROTEICO", "inv": 0.0, "ss": 0.0, "rec": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 0.0573, "fc": 0.0573, "pct": 0.5207}, {"name": "RELLENO PROTEICO", "lvl": 1, "parent": "ALFAJOR PROTEICO", "inv": 0.0, "ss": 0.0, "rec": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 0.0327, "fc": 0.0327, "pct": 0.2975}, {"name": "GLASEADO DE CHOCOLATE", "lvl": 1, "parent": "ALFAJOR PROTEICO", "inv": 0.0, "ss": 0.0, "rec": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 0.02, "fc": 0.02, "pct": 0.1818}, {"name": "HARINA DE AVENA", "lvl": 2, "parent": "TAPAS", "inv": 25.0, "ss": 15.0, "rec": [0.0, 35.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 0.4762, "fc": 0.4762, "pct": 0.4762}, {"name": "HUEVO", "lvl": 2, "parent": "TAPAS", "inv": 0.0, "ss": 0.0, "rec": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 0.2381, "fc": 0.2381, "pct": 0.2381}, {"name": "MANTEQUILLA", "lvl": 2, "parent": "TAPAS", "inv": 4.0, "ss": 2.5, "rec": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 0.1429, "fc": 0.1429, "pct": 0.1429}, {"name": "LECHE", "lvl": 2, "parent": "TAPAS", "inv": 0.0, "ss": 0.0, "rec": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 0.0952, "fc": 0.0952, "pct": 0.0952}, {"name": "POLVO PARA HORNEAR", "lvl": 2, "parent": "TAPAS", "inv": 1.0, "ss": 0.0, "rec": [0.0, 0.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 0.0095, "fc": 0.0095, "pct": 0.0095}, {"name": "ESTEVIA", "lvl": 2, "parent": "TAPAS", "inv": 1.0, "ss": 0.0, "rec": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 0.0238, "fc": 0.0238, "pct": 0.0238}, {"name": "ESENCIA DE VAINILLA", "lvl": 2, "parent": "TAPAS", "inv": 0.5, "ss": 0.0, "rec": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 0.0143, "fc": 0.0143, "pct": 0.0143}, {"name": "YOGUR GRIEGO NATURAL", "lvl": 2, "parent": "RELLENO PROTEICO", "inv": 1.0, "ss": 0.0, "rec": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 0.7273, "fc": 0.7273, "pct": 0.7273}, {"name": "SABORIZANTE MARACUYA", "lvl": 2, "parent": "RELLENO PROTEICO", "inv": 1.0, "ss": 0.5, "rec": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 0.0273, "fc": 0.0273, "pct": 0.0273}, {"name": "GELATINA SIN SABOR", "lvl": 2, "parent": "RELLENO PROTEICO", "inv": 1.0, "ss": 0.0, "rec": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 0.0182, "fc": 0.0182, "pct": 0.0182}, {"name": "PROTEINA EN POLVO", "lvl": 2, "parent": "RELLENO PROTEICO", "inv": 6.0, "ss": 4.0, "rec": [10.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 0.1818, "fc": 0.1818, "pct": 0.1818}, {"name": "ESTEVIA", "lvl": 2, "parent": "RELLENO PROTEICO", "inv": 1.0, "ss": 0.5, "rec": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 0.0455, "fc": 0.0455, "pct": 0.0455}, {"name": "CHOCOLATE SIN AZUCAR", "lvl": 2, "parent": "GLASEADO DE CHOCOLATE", "inv": 20.0, "ss": 10.0, "rec": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 1.0, "fc": 1.0, "pct": 1.0}], "bro": [{"name": "BROWNIE PROTEICO", "lvl": 0, "parent": "", "inv": 150.0, "ss": 0.0, "rec": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 0, "fc": 0, "pct": 0.0}, {"name": "MASA DE BROWNIE", "lvl": 1, "parent": "BROWNIE PROTEICO", "inv": 0.0, "ss": 0.0, "rec": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 0.08, "fc": 0.08, "pct": 0.8}, {"name": "GLASEADO DE CHOCOLATE", "lvl": 1, "parent": "BROWNIE PROTEICO", "inv": 0.0, "ss": 0.0, "rec": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 0.02, "fc": 0.02, "pct": 0.2}, {"name": "HUEVOS", "lvl": 2, "parent": "MASA DE BROWNIE", "inv": 0.0, "ss": 0.0, "rec": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 0.024, "fc": 0.3, "pct": 0.3}, {"name": "LECHE", "lvl": 2, "parent": "MASA DE BROWNIE", "inv": 0.0, "ss": 0.0, "rec": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 0.016, "fc": 0.2, "pct": 0.2}, {"name": "HARINA DE AVENA", "lvl": 2, "parent": "MASA DE BROWNIE", "inv": 25.0, "ss": 15.0, "rec": [0.0, 35.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 0.006, "fc": 0.075, "pct": 0.075}, {"name": "CACAO AMARGO EN POLVO", "lvl": 2, "parent": "MASA DE BROWNIE", "inv": 2.0, "ss": 0.0, "rec": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 0.0055, "fc": 0.0688, "pct": 0.0688}, {"name": "PROTEINA EN POLVO", "lvl": 2, "parent": "MASA DE BROWNIE", "inv": 6.0, "ss": 0.0, "rec": [10.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 0.02, "fc": 0.25, "pct": 0.25}, {"name": "ACEITE VEGETAL", "lvl": 2, "parent": "MASA DE BROWNIE", "inv": 0.0, "ss": 0.0, "rec": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 0.005, "fc": 0.0625, "pct": 0.0625}, {"name": "ESTEVIA", "lvl": 2, "parent": "MASA DE BROWNIE", "inv": 1.0, "ss": 0.0, "rec": [0.0, 0.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 0.0015, "fc": 0.0187, "pct": 0.0187}, {"name": "ESENCIA DE VAINILLA", "lvl": 2, "parent": "MASA DE BROWNIE", "inv": 0.5, "ss": 0.0, "rec": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 0.0012, "fc": 0.015, "pct": 0.015}, {"name": "POLVO PARA HORNEAR", "lvl": 2, "parent": "MASA DE BROWNIE", "inv": 0.5, "ss": 0.0, "rec": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 0.0005, "fc": 0.0063, "pct": 0.0063}, {"name": "SAL", "lvl": 2, "parent": "MASA DE BROWNIE", "inv": 1.0, "ss": 0.0, "rec": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 0.0003, "fc": 0.0037, "pct": 0.0037}, {"name": "CHOCOLATE SIN AZUCAR", "lvl": 2, "parent": "GLASEADO DE CHOCOLATE", "inv": 20.0, "ss": 10.0, "rec": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "fx": 0.02, "fc": 1.0, "pct": 1.0}]}, CACHE={"alf": {"ALFAJOR PROTEICO": {"gross": [3420.0, 3690.0, 4800.0, 3840.0, 3600.0, 5472.0, 5760.0, 3720.0, 3540.0, 7200.0, 7373.0, 7776.0], "avail": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "net": [3220.0, 3690.0, 4800.0, 3840.0, 3600.0, 5472.0, 5760.0, 3720.0, 3540.0, 7200.0, 7373.0, 7776.0], "rel": [3690.0, 4800.0, 3840.0, 3600.0, 5472.0, 5760.0, 3720.0, 3540.0, 7200.0, 7373.0, 7776.0, 0.0]}, "TAPAS": {"gross": [211.437, 275.04, 220.032, 206.28, 313.5456, 330.048, 213.156, 202.842, 412.56, 422.4729, 445.5648, 0.0], "avail": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "net": [211.437, 275.04, 220.032, 206.28, 313.5456, 330.048, 213.156, 202.842, 412.56, 422.4729, 445.5648, 0.0], "rel": [275.04, 220.032, 206.28, 313.5456, 330.048, 213.156, 202.842, 412.56, 422.4729, 445.5648, 0.0, 0.0]}, "RELLENO PROTEICO": {"gross": [120.663, 156.96, 125.568, 117.72, 178.9344, 188.352, 121.644, 115.758, 235.44, 241.0971, 254.2752, 0.0], "avail": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "net": [120.663, 156.96, 125.568, 117.72, 178.9344, 188.352, 121.644, 115.758, 235.44, 241.0971, 254.2752, 0.0], "rel": [156.96, 125.568, 117.72, 178.9344, 188.352, 121.644, 115.758, 235.44, 241.0971, 254.2752, 0.0, 0.0]}, "GLASEADO DE CHOCOLATE": {"gross": [73.8, 96.0, 76.8, 72.0, 109.44, 115.2, 74.4, 70.8, 144.0, 147.46, 155.52, 0.0], "avail": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "net": [73.8, 96.0, 76.8, 72.0, 109.44, 115.2, 74.4, 70.8, 144.0, 147.46, 155.52, 0.0], "rel": [96.0, 76.8, 72.0, 109.44, 115.2, 74.4, 70.8, 144.0, 147.46, 155.52, 0.0, 0.0]}, "HARINA DE AVENA": {"gross": [130.974048, 104.7792384, 98.230536, 149.3104147, 157.1688576, 101.5048872, 96.5933604, 196.461072, 201.181595, 212.1779578, 0.0, 0.0], "avail": [15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 15.0], "net": [120.974048, 69.7792384, 98.230536, 149.3104147, 157.1688576, 101.5048872, 96.5933604, 196.461072, 201.181595, 212.1779578, 0.0, 0.0], "rel": [89.7792384, 83.230536, 134.3104147, 142.1688576, 86.5048872, 81.5933604, 181.461072, 186.181595, 197.1779578, 0.0, 0.0, 0.0]}, "HUEVO": {"gross": [65.487024, 52.3896192, 49.115268, 74.65520736, 78.5844288, 50.7524436, 48.2966802, 98.230536, 100.5907975, 106.0889789, 0.0, 0.0], "avail": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "net": [65.487024, 52.3896192, 49.115268, 74.65520736, 78.5844288, 50.7524436, 48.2966802, 98.230536, 100.5907975, 106.0889789, 0.0, 0.0], "rel": [52.3896192, 49.115268, 74.65520736, 78.5844288, 50.7524436, 48.2966802, 98.230536, 100.5907975, 106.0889789, 0.0, 0.0, 0.0]}, "MANTEQUILLA": {"gross": [39.303216, 31.4425728, 29.477412, 44.80566624, 47.1638592, 30.4599924, 28.9861218, 58.954824, 60.37137741, 63.67120992, 0.0, 0.0], "avail": [2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5], "net": [37.803216, 31.4425728, 29.477412, 44.80566624, 47.1638592, 30.4599924, 28.9861218, 58.954824, 60.37137741, 63.67120992, 0.0, 0.0], "rel": [28.9425728, 26.977412, 42.30566624, 44.6638592, 27.9599924, 26.4861218, 56.454824, 57.87137741, 61.17120992, 0.0, 0.0, 0.0]}, "LECHE": {"gross": [26.183808, 20.9470464, 19.637856, 29.84954112, 31.4205696, 20.2924512, 19.3105584, 39.275712, 40.21942008, 42.41776896, 0.0, 0.0], "avail": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "net": [26.183808, 20.9470464, 19.637856, 29.84954112, 31.4205696, 20.2924512, 19.3105584, 39.275712, 40.21942008, 42.41776896, 0.0, 0.0], "rel": [20.9470464, 19.637856, 29.84954112, 31.4205696, 20.2924512, 19.3105584, 39.275712, 40.21942008, 42.41776896, 0.0, 0.0, 0.0]}, "POLVO PARA HORNEAR": {"gross": [2.61288, 2.090304, 1.95966, 2.9786832, 3.135456, 2.024982, 1.926999, 3.91932, 4.01349255, 4.2328656, 0.0, 0.0], "avail": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "net": [1.61288, 2.090304, 1.95966, 2.9786832, 3.135456, 0.024982, 1.926999, 3.91932, 4.01349255, 4.2328656, 0.0, 0.0], "rel": [2.090304, 1.95966, 2.9786832, 3.135456, 2.024982, 1.926999, 3.91932, 4.01349255, 4.2328656, 0.0, 0.0, 0.0]}, "ESTEVIA": {"gross": [7.14168, 5.713344, 5.35626, 8.1415152, 8.570016, 5.534802, 5.266989, 10.71252, 10.96991805, 11.5695216, 0.0, 0.0], "avail": [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5], "net": [6.64168, 5.713344, 5.35626, 8.1415152, 8.570016, 5.534802, 5.266989, 10.71252, 10.96991805, 11.5695216, 0.0, 0.0], "rel": [5.213344, 4.85626, 7.6415152, 8.070016, 5.034802, 4.766989, 10.21252, 10.46991805, 11.0695216, 0.0, 0.0, 0.0]}, "ESENCIA DE VAINILLA": {"gross": [3.933072, 3.1464576, 2.949804, 4.48370208, 4.7196864, 3.0481308, 2.9006406, 5.899608, 6.04136247, 6.37157664, 0.0, 0.0], "avail": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "net": [3.433072, 3.1464576, 2.949804, 4.48370208, 4.7196864, 3.0481308, 2.9006406, 5.899608, 6.04136247, 6.37157664, 0.0, 0.0], "rel": [3.1464576, 2.949804, 4.48370208, 4.7196864, 3.0481308, 2.9006406, 5.899608, 6.04136247, 6.37157664, 0.0, 0.0, 0.0]}, "YOGUR GRIEGO NATURAL": {"gross": [114.157008, 91.3256064, 85.617756, 130.1389891, 136.9884096, 88.4716812, 84.1907934, 171.235512, 175.3499208, 184.934353, 0.0, 0.0], "avail": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "net": [113.157008, 91.3256064, 85.617756, 130.1389891, 136.9884096, 88.4716812, 84.1907934, 171.235512, 175.3499208, 184.934353, 0.0, 0.0], "rel": [91.3256064, 85.617756, 130.1389891, 136.9884096, 88.4716812, 84.1907934, 171.235512, 175.3499208, 184.934353, 0.0, 0.0, 0.0]}, "SABORIZANTE MARACUYA": {"gross": [4.285008, 3.4280064, 3.213756, 4.88490912, 5.1420096, 3.3208812, 3.1601934, 6.427512, 6.58195083, 6.94171296, 0.0, 0.0], "avail": [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5], "net": [3.785008, 3.4280064, 3.213756, 4.88490912, 5.1420096, 3.3208812, 3.1601934, 6.427512, 6.58195083, 6.94171296, 0.0, 0.0], "rel": [2.9280064, 2.713756, 4.38490912, 4.6420096, 2.8208812, 2.6601934, 5.927512, 6.08195083, 6.44171296, 0.0, 0.0, 0.0]}, "GELATINA SIN SABOR": {"gross": [2.856672, 2.2853376, 2.142504, 3.25660608, 3.4280064, 2.2139208, 2.1067956, 4.285008, 4.38796722, 4.62780864, 0.0, 0.0], "avail": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "net": [1.856672, 2.2853376, 2.142504, 3.25660608, 3.4280064, 2.2139208, 2.1067956, 4.285008, 4.38796722, 4.62780864, 0.0, 0.0], "rel": [2.2853376, 2.142504, 3.25660608, 3.4280064, 2.2139208, 2.1067956, 4.285008, 4.38796722, 4.62780864, 0.0, 0.0, 0.0]}, "PROTEINA EN POLVO": {"gross": [28.535328, 22.8282624, 21.401496, 32.53027392, 34.2423936, 22.1148792, 21.0448044, 42.802992, 43.83145278, 46.22723136, 0.0, 0.0], "avail": [4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0], "net": [16.535328, 22.8282624, 21.401496, 32.53027392, 34.2423936, 22.1148792, 21.0448044, 42.802992, 43.83145278, 46.22723136, 0.0, 0.0], "rel": [18.8282624, 17.401496, 28.53027392, 30.2423936, 18.1148792, 17.0448044, 38.802992, 39.83145278, 42.22723136, 0.0, 0.0, 0.0]}, "CHOCOLATE SIN AZUCAR": {"gross": [96.0, 76.8, 72.0, 109.44, 115.2, 74.4, 70.8, 144.0, 147.46, 155.52, 0.0, 0.0], "avail": [10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0], "net": [86.0, 76.8, 72.0, 109.44, 115.2, 74.4, 70.8, 144.0, 147.46, 155.52, 0.0, 0.0], "rel": [66.8, 62.0, 99.44, 105.2, 64.4, 60.8, 134.0, 137.46, 145.52, 0.0, 0.0, 0.0]}}, "bro": {"BROWNIE PROTEICO": {"gross": [2280.0, 2460.0, 3200.0, 2560.0, 2400.0, 3648.0, 3840.0, 2480.0, 2360.0, 4800.0, 4915.2, 5184.0], "avail": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "net": [2130.0, 2460.0, 3200.0, 2560.0, 2400.0, 3648.0, 3840.0, 2480.0, 2360.0, 4800.0, 4915.2, 5184.0], "rel": [2460.0, 3200.0, 2560.0, 2400.0, 3648.0, 3840.0, 2480.0, 2360.0, 4800.0, 4915.2, 5184.0, 0.0]}, "MASA DE BROWNIE": {"gross": [196.8, 256.0, 204.8, 192.0, 291.84, 307.2, 198.4, 188.8, 384.0, 393.216, 414.72, 0.0], "avail": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "net": [196.8, 256.0, 204.8, 192.0, 291.84, 307.2, 198.4, 188.8, 384.0, 393.216, 414.72, 0.0], "rel": [256.0, 204.8, 192.0, 291.84, 307.2, 198.4, 188.8, 384.0, 393.216, 414.72, 0.0, 0.0]}, "GLASEADO DE CHOCOLATE": {"gross": [49.2, 64.0, 51.2, 48.0, 72.96, 76.8, 49.6, 47.2, 96.0, 98.304, 103.68, 0.0], "avail": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "net": [49.2, 64.0, 51.2, 48.0, 72.96, 76.8, 49.6, 47.2, 96.0, 98.304, 103.68, 0.0], "rel": [64.0, 51.2, 48.0, 72.96, 76.8, 49.6, 47.2, 96.0, 98.304, 103.68, 0.0, 0.0]}, "HUEVOS": {"gross": [6.144, 4.9152, 4.608, 7.00416, 7.3728, 4.7616, 4.5312, 9.216, 9.437184, 9.95328, 0.0, 0.0], "avail": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "net": [6.144, 4.9152, 4.608, 7.00416, 7.3728, 4.7616, 4.5312, 9.216, 9.437184, 9.95328, 0.0, 0.0], "rel": [4.9152, 4.608, 7.00416, 7.3728, 4.7616, 4.5312, 9.216, 9.437184, 9.95328, 0.0, 0.0, 0.0]}, "LECHE": {"gross": [4.096, 3.2768, 3.072, 4.66944, 4.9152, 3.1744, 3.0208, 6.144, 6.291456, 6.63552, 0.0, 0.0], "avail": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "net": [4.096, 3.2768, 3.072, 4.66944, 4.9152, 3.1744, 3.0208, 6.144, 6.291456, 6.63552, 0.0, 0.0], "rel": [3.2768, 3.072, 4.66944, 4.9152, 3.1744, 3.0208, 6.144, 6.291456, 6.63552, 0.0, 0.0, 0.0]}, "HARINA DE AVENA": {"gross": [1.536, 1.2288, 1.152, 1.75104, 1.8432, 1.1904, 1.1328, 2.304, 2.359296, 2.48832, 0.0, 0.0], "avail": [23.464, 57.2352, 56.0832, 54.33216, 52.48896, 51.29856, 50.16576, 47.86176, 45.502464, 43.014144, 43.014144, 43.014144], "net": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "rel": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}, "CACAO AMARGO EN POLVO": {"gross": [1.408, 1.1264, 1.056, 1.60512, 1.6896, 1.0912, 1.0384, 2.112, 2.162688, 2.28096, 0.0, 0.0], "avail": [0.592, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "net": [0.0, 0.5344, 1.056, 1.60512, 1.6896, 1.0912, 1.0384, 2.112, 2.162688, 2.28096, 0.0, 0.0], "rel": [0.5344, 1.056, 1.60512, 1.6896, 1.0912, 1.0384, 2.112, 2.162688, 2.28096, 0.0, 0.0, 0.0]}, "PROTEINA EN POLVO": {"gross": [5.12, 4.096, 3.84, 5.8368, 6.144, 3.968, 3.776, 7.68, 7.86432, 8.2944, 0.0, 0.0], "avail": [10.88, 6.784, 2.944, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "net": [0.0, 0.0, 0.0, 2.8928, 6.144, 3.968, 3.776, 7.68, 7.86432, 8.2944, 0.0, 0.0], "rel": [0.0, 0.0, 2.8928, 6.144, 3.968, 3.776, 7.68, 7.86432, 8.2944, 0.0, 0.0, 0.0]}, "ACEITE VEGETAL": {"gross": [1.28, 1.024, 0.96, 1.4592, 1.536, 0.992, 0.944, 1.92, 1.96608, 2.0736, 0.0, 0.0], "avail": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "net": [1.28, 1.024, 0.96, 1.4592, 1.536, 0.992, 0.944, 1.92, 1.96608, 2.0736, 0.0, 0.0], "rel": [1.024, 0.96, 1.4592, 1.536, 0.992, 0.944, 1.92, 1.96608, 2.0736, 0.0, 0.0, 0.0]}, "ESTEVIA": {"gross": [0.384, 0.3072, 0.288, 0.43776, 0.4608, 0.2976, 0.2832, 0.576, 0.589824, 0.62208, 0.0, 0.0], "avail": [0.616, 0.3088, 0.0208, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "net": [0.0, 0.0, 0.0, 0.41696, 0.4608, 0.0, 0.2832, 0.576, 0.589824, 0.62208, 0.0, 0.0], "rel": [-0.3088, -0.0208, 0.41696, 0.4608, 0.2976, 0.2832, 0.576, 0.589824, 0.62208, 0.0, 0.0, 0.0]}, "ESENCIA DE VAINILLA": {"gross": [0.3072, 0.24576, 0.2304, 0.350208, 0.36864, 0.23808, 0.22656, 0.4608, 0.4718592, 0.497664, 0.0, 0.0], "avail": [0.1928, 0.0, 0.0, 0.5, 0.13136, 0.5, 0.27344, 0.0, 0.0, 0.0, 0.0, 0.0], "net": [0.0, 0.05296, 0.2304, 0.350208, 0.0, 0.10672, 0.0, 0.18736, 0.4718592, 0.497664, 0.0, 0.0], "rel": [0.0, 0.0, 0.350208, 0.0, 0.0, 0.0, 0.18736, 0.4718592, 0.0, 0.0, 0.0, 0.0]}, "POLVO PARA HORNEAR": {"gross": [0.128, 0.1024, 0.096, 0.14592, 0.1536, 0.0992, 0.0944, 0.192, 0.196608, 0.20736, 0.0, 0.0], "avail": [0.372, 0.2696, 0.1736, 0.02768, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "net": [0.0, 0.0, 0.0, 0.0, 0.12592, 0.0992, 0.0944, 0.192, 0.196608, 0.20736, 0.0, 0.0], "rel": [0.0, 0.0, 0.0, 0.12592, 0.0992, 0.0944, 0.192, 0.196608, 0.20736, 0.0, 0.0, 0.0]}, "SAL": {"gross": [0.0768, 0.06144, 0.0576, 0.087552, 0.09216, 0.05952, 0.05664, 0.1152, 0.1179648, 0.124416, 0.0, 0.0], "avail": [0.9232, 0.86176, 0.80416, 0.716608, 0.624448, 0.564928, 0.508288, 0.393088, 0.2751232, 0.1507072, 0.1507072, 0.1507072], "net": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "rel": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}, "CHOCOLATE SIN AZUCAR": {"gross": [1.28, 1.024, 0.96, 1.4592, 1.536, 0.992, 0.944, 1.92, 1.96608, 2.0736, 0.0, 0.0], "avail": [18.72, 17.696, 16.736, 15.2768, 13.7408, 12.7488, 11.8048, 9.8848, 7.91872, 5.84512, 5.84512, 5.84512], "net": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "rel": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}}};
+function mrp(items, demand, corr){
+  const out={};
+  for(const it of items){
+    let gross;
+    if(it.lvl===0) gross=demand.slice();
+    else { const p=out[it.parent]; const f=corr?it.fc:it.fx; gross=p.rel.map(v=>v*f); }
+    const avail=[],net=[],rel=Array(12).fill(0); let prev=it.inv, pre=0;
+    if(corr){
+      const por=[];
+      for(let m=0;m<12;m++){
+        const bal=prev+it.rec[m]-gross[m];
+        const n=Math.max(0,it.ss-bal);
+        net.push(n); por.push(n); prev=bal+n; avail.push(prev);
+      }
+      for(let m=0;m<11;m++) rel[m]=por[m+1];
+      pre=por[0]; // debió lanzarse antes de enero
+    } else {
+      for(let m=0;m<12;m++){
+        const g=gross[m], r=it.rec[m];
+        net.push(prev+r-g<0 ? g+it.ss-prev-r : 0);
+        const lim = prev+it.ss;
+        prev = lim<g ? it.ss : prev+r-g;
+        avail.push(prev);
+      }
+      for(let m=0;m<11;m++) rel[m]=Math.max(0,gross[m+1]-avail[m]);
+    }
+    out[it.name]={gross,avail,net,rec:it.rec,rel,pre};
+  }
+  return out;
+}
+
+const MES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const DIAS=[15,15,20,20,20,24,24,20,20,24,24,24];
+const REAL=[5700,6150,8000,6400,6000,9120,9600,6200,5900,12000,12288,12960];
+const AGG={"inv0": [{"n": "Días", "v": [15.0, 15.0, 20.0, 20.0, 20.0, 24.0, 24.0, 20.0, 20.0, 24.0, 24.0, 24.0], "t": 250, "half": false}, {"n": "Unid/trabajador", "v": [900, 900, 1200, 1200, 1200, 1440, 1440, 1200, 1200, 1440, 1440, 1440], "t": 15000, "half": false}, {"n": "Demanda", "v": [5700, 6150, 8000, 6400, 6000, 9120, 9600, 6200, 5900, 12000, 12288, 12960], "t": 100318, "half": false}, {"n": "Trabajadores necesarios", "v": [8.0, 6.833333333, 6.666666667, 5.333333333, 5, 6.333333333, 6.666666667, 5.166666667, 4.916666667, 8.333333333, 8.533333333, 9], "t": 38.16666667, "half": true}, {"n": "Trabajadores disponibles", "v": [5.0, 8, 7, 7.0, 5, 5, 6, 7, 5, 5, 8, 9], "t": 37, "half": true}, {"n": "Trabajadores contratados", "v": [3.0, 0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 3.0, 1.0, 0.0], "t": 9, "half": false}, {"n": "Costo de contratación", "v": [9000, 0, 0, 0, 0, 3000, 3000, 0, 0, 9000, 3000, 0], "t": 12000, "half": true}, {"n": "Trabajadores despedidos", "v": [0.0, 1.0, 0.0, 2.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.0], "t": 5, "half": false}, {"n": "Costo de despido", "v": [0.0, 500, 0, 1000, 0, 0, 0, 1000, 0, 0, 0, 0], "t": 1500, "half": true}, {"n": "Trabajadores empleados", "v": [8.0, 7.0, 7.0, 5.0, 5.0, 6.0, 7.0, 5.0, 5.0, 8.0, 9.0, 9.0], "t": 81, "half": false}, {"n": "Costo de mano de obra", "v": [15600, 13650, 18200, 13000, 13000, 18720, 21840, 13000, 13000, 24960, 28080, 28080], "t": 92170, "half": true}, {"n": "Unidades producidas", "v": [5700, 6150, 8000, 6400, 6000, 9120, 9600, 6200, 5900, 12000, 12288, 12960], "t": 41370, "half": true}, {"n": "Inventario neto", "v": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "t": 0, "half": true}, {"n": "Costo de almacenaje", "v": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "t": 0, "half": true}, {"n": "Costo de órdenes atrasadas", "v": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "t": 0, "half": true}, {"n": "Costo total", "v": [24600, 14150, 18200, 14000, 13000, 21720, 24840, 14000, 13000, 33960, 31080, 28080], "t": 105670, "half": true}], "cte": [{"n": "Días", "v": [15.0, 15.0, 20.0, 20.0, 20.0, 24.0, 24.0, 20.0, 20.0, 24.0, 24.0, 24.0], "t": 250, "half": false}, {"n": "Unid/trabajador", "v": [900, 900, 1200, 1200, 1200, 1440, 1440, 1200, 1200, 1440, 1440, 1440], "t": 15000, "half": false}, {"n": "Demanda", "v": [5700, 6150, 8000, 6400, 6000, 9120, 9600, 6200, 5900, 12000, 12288, 12960], "t": 100318, "half": false}, {"n": "Trabajadores necesarios", "v": [7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0], "t": 42, "half": true}, {"n": "Trabajadores disponibles", "v": [5.0, 7, 7, 7.0, 7, 7, 7, 7, 7, 7, 7, 7], "t": 40, "half": true}, {"n": "Trabajadores contratados", "v": [2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "t": 2, "half": false}, {"n": "Costo de contratación", "v": [6000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "t": 6000, "half": true}, {"n": "Trabajadores despedidos", "v": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "t": 0, "half": false}, {"n": "Costo de despido", "v": [0.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "t": 0, "half": true}, {"n": "Trabajadores empleados", "v": [7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0, 7.0], "t": 84, "half": false}, {"n": "Costo de mano de obra", "v": [13650, 13650, 18200, 18200, 18200, 21840, 21840, 18200, 18200, 21840, 21840, 21840], "t": 103740, "half": true}, {"n": "Unidades producidas", "v": [6300, 6300, 8400, 8400, 8400, 10080, 10080, 8400, 8400, 10080, 10080, 10080], "t": 47880, "half": true}, {"n": "Inventario neto", "v": [600, 750, 1150, 3150, 5550, 6510, 6990, 9190, 11690, 9770, 7562, 4682], "t": 17710, "half": true}, {"n": "Costo de almacenaje", "v": [4200, 5250, 8050, 22050, 38850, 45570, 48930, 64330, 81830, 68390, 52934, 32774], "t": 123970, "half": true}, {"n": "Costo de órdenes atrasadas", "v": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "t": 0, "half": true}, {"n": "Costo total", "v": [23850, 18900, 26250, 40250, 57050, 67410, 70770, 82530, 100030, 90230, 74774, 54614], "t": 233710, "half": true}], "mix": [{"n": "Días", "v": [15.0, 15.0, 20.0, 20.0, 20.0, 24.0, 24.0, 20.0, 20.0, 24.0, 24.0, 24.0], "t": 250, "half": false}, {"n": "Unid/trabajador", "v": [900, 900, 1200, 1200, 1200, 1440, 1440, 1200, 1200, 1440, 1440, 1440], "t": 15000, "half": false}, {"n": "Demanda", "v": [5700, 6150, 8000, 6400, 6000, 9120, 9600, 6200, 5900, 12000, 12288, 12960], "t": 100318, "half": false}, {"n": "Trabajadores necesarios", "v": [7.0, 7.0, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 6.0, 9.0, 9.0], "t": 38, "half": true}, {"n": "Trabajadores disponibles", "v": [5.0, 8, 8, 6, 6, 6, 6, 6, 6, 7.0, 7, 9.0], "t": 39, "half": true}, {"n": "Trabajadores contratados", "v": [3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 2.0, 0.0], "t": 6, "half": false}, {"n": "Costo de contratación", "v": [9000, 0, 0, 0, 0, 0, 0, 0, 3000, 0, 6000, 0], "t": 9000, "half": true}, {"n": "Trabajadores despedidos", "v": [0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "t": 2, "half": false}, {"n": "Costo de despido", "v": [0.0, 0, 1000, 0, 0, 0, 0, 0, 0, 0, 0, 0], "t": 1000, "half": true}, {"n": "Trabajadores empleados", "v": [7, 7, 6, 6, 6, 6, 6, 6, 6, 6, 9, 9], "t": 80, "half": false}, {"n": "Costo de mano de obra", "v": [13650, 13650, 15600, 15600, 15600, 18720, 18720, 15600, 15600, 18720, 28080, 28080], "t": 92820, "half": true}, {"n": "Unidades producidas", "v": [6300, 6300, 7200, 7200, 7200, 8640, 8640, 7200, 7200, 8640, 12838, 12960], "t": 42840, "half": true}, {"n": "Inventario neto", "v": [600, 750, -50, 750, 1950, 1470, 510, 1510, 2810, -550, 0, 0], "t": 5470, "half": true}, {"n": "Costo de almacenaje", "v": [4200, 5250, -350, 5250, 13650, 10290, 3570, 10570, 19670, -3850, 0, 0], "t": 38290, "half": true}, {"n": "Costo de órdenes atrasadas", "v": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "t": 0, "half": true}, {"n": "Costo total", "v": [26850, 18900, 16250, 20850, 29250, 29010, 22290, 26170, 38270, 14870, 34080, 28080], "t": 141110, "half": true}]};
+const RALF=CACHE.alf['ALFAJOR PROTEICO'].gross, RBRO=CACHE.bro['BROWNIE PROTEICO'].gross;
+const PLANS=[
+ {id:'inv0',n:'Inventario cero',c:'var(--p1)',w:[8,7,7,5,5,6,7,5,5,8,9,9],h:0,xl:105670},
+ {id:'cte',n:'Fuerza constante',c:'var(--p2)',w:Array(12).fill(7),h:7,xl:233710},
+ {id:'mix',n:'Plan mixto',c:'var(--p3)',w:[7,7,6,6,6,6,6,6,6,6,9,9],h:7,xl:141110}];
+const JOBS0=[['Brownie 1',10,1,24],['Brownie 2',12,2,12],['Alfajor 1',7,3,8],['Alfajor 2',8,4,8],['Alfajor 3',11,5,12]];
+const JC=['var(--bro)','#96624a','var(--alf)','#a8720a','#8a6a1c'];
+let S;
+const fresh=()=>({corr:false,pct:0,mix:60,base:REAL.slice(),tab:S?S.tab:'res',plan:'inv0',prod:'alf',item:0,
+ P:{u:60,w0:5,sal:130,hire:3000,fire:500,hold:7,back:10},ov:{},jobs:JOBS0.map(j=>j.slice()),rule:'atc',man:null,inv:{}});
+S=fresh();
+const $=s=>document.querySelector(s);
+const f=(v,d=0)=>(Math.abs(v)<1e-9?0:v).toLocaleString('es-BO',{maximumFractionDigits:d,minimumFractionDigits:0});
+const bs=v=>'Bs '+f(v);
+const sum=a=>a.reduce((x,y)=>x+y,0);
+
+function demand(){
+ const D=S.base.map((v,i)=>S.pct===0?v:Math.round(v*(1+S.pct/100)));
+ const same=D.map((v,i)=>v===REAL[i]&&S.mix===60);
+ const alf=D.map((v,i)=>same[i]?RALF[i]:v*S.mix/100), bro=D.map((v,i)=>same[i]?RBRO[i]:v*(100-S.mix)/100);
+ return {D,alf,bro};
+}
+function plan(pl,D){
+ const P=S.P, real=D.map((v,i)=>v===REAL[i]), allReal=real.every(Boolean);
+ const cap1=i=>P.u*DIAS[i];
+ let W=D.map((v,i)=>{
+  if(S.ov[pl.id+i]!=null) return S.ov[pl.id+i];
+  if(pl.id==='inv0') return (!S.corr&&real[i]&&P.u===60)?pl.w[i]:Math.ceil(v/cap1(i));
+  if(pl.id==='cte') return (allReal&&P.u===60)?7:Math.ceil(sum(D)/(P.u*sum(DIAS)));
+  return Math.round(pl.w[i]*v/REAL[i]);
+ });
+ const r={W,prod:[],inv:[],hire:[],fire:[],labor:[],hc:[],fc:[],store:[],back:[],total:[],short:[]};
+ let prevW=P.w0,I=0;
+ for(let i=0;i<12;i++){
+  const cap=W[i]*cap1(i);
+  let q = pl.id==='inv0' ? (S.corr?Math.min(cap,D[i]):D[i]) : cap;
+  if(pl.id==='mix'&&i===10) q=Math.max(0,Math.min(cap,D[i]-I));
+  r.short.push(pl.id==='inv0'?Math.max(0,D[i]-cap):0);
+  I = I+q-D[i];
+  let h=Math.max(0,W[i]-prevW), x=Math.max(0,prevW-W[i]); prevW=W[i];
+  if(!S.corr&&pl.id==='mix'&&allReal&&!Object.keys(S.ov).some(k=>k.startsWith('mix'))){h=[3,0,0,0,0,0,0,0,1,0,2,0][i];x=i===2?2:0;}
+  const lab=P.sal*DIAS[i]*W[i];
+  const st = pl.id==='inv0'&&!S.corr ? 0 : (S.corr?Math.max(0,I):I)*P.hold;
+  const bk = S.corr?Math.max(0,-I)*P.back:0;
+  r.prod.push(q);r.inv.push(I);r.hire.push(h);r.fire.push(x);r.labor.push(lab);r.hc.push(h*P.hire);r.fc.push(x*P.fire);r.store.push(st);r.back.push(bk);
+  r.total.push(lab+h*P.hire+x*P.fire+st+bk);
+ }
+ const X=AGG[pl.id];
+ const untouched=allReal&&!Object.keys(S.ov).some(k=>k.startsWith(pl.id))&&Object.entries({u:60,w0:5,sal:130,hire:3000,fire:500,hold:7,back:10}).every(([k,v])=>S.P[k]===v);
+ const cap=W.map((w,i)=>cap1(i));
+ const calc=[DIAS,cap,D,pl.id==='inv0'?D.map((v,i)=>v/cap[i]):W,[P.w0,...W.slice(0,11)],r.hire,r.hc,r.fire,r.fc,W,r.labor,r.prod,r.inv,r.store,r.back,r.total];
+ r.rows=X.map((x,k)=>{const v=untouched?x.v:calc[k];return{n:x.n,v,t:untouched?x.t:sum(x.half?v.slice(0,6):v),half:x.half}});
+ if(untouched){r.W=r.rows[9].v;r.prod=r.rows[11].v;r.inv=r.rows[12].v;r.labor=r.rows[10].v;r.hc=r.rows[6].v;r.fc=r.rows[8].v;r.store=r.rows[13].v;r.back=r.rows[14].v;r.total=r.rows[15].v;}
+ r.excel=r.rows[15].t; r.year=sum(r.total);
+ return r;
+}
+
+/* ---------- gráficos ---------- */
+function chart(series,{labels=MES,type='line',h=230}={}){
+ const W=760,L=62,R=8,T=10,B=22;
+ const all=series.flatMap(s=>s.v); let mx=Math.max(0,...all), mn=Math.min(0,...all); if(mx===mn)mx=1;
+ const raw=(mx-mn)/4, p=10**Math.floor(Math.log10(raw)), step=[1,2,2.5,5,10].map(m=>m*p).find(s=>s>=raw);
+ mx=Math.ceil(mx/step)*step; mn=Math.floor(mn/step)*step;
+ const n=labels.length, cw=(W-L-R)/n, y=v=>T+(h-T-B)*(mx-v)/(mx-mn), x=i=>L+cw*(i+.5);
+ let g='';
+ for(let v=mn;v<=mx+step/2;v+=step) g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="${Math.abs(v)<1e-9?2:1}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${f(v,1)}</text>`;
+ labels.forEach((l,i)=>g+=`<text x="${x(i)}" y="${h-6}" text-anchor="middle">${l}</text>`);
+ const bars=series.filter(s=>s.bar||type==='bar'), bw=Math.min(34,cw*.75/Math.max(1,bars.length));
+ bars.forEach((s,k)=>s.v.forEach((v,i)=>{g+=`<rect x="${x(i)-bw*bars.length/2+k*bw+1}" y="${y(Math.max(v,0))}" width="${bw-2}" height="${Math.abs(y(v)-y(0))}" rx="3" fill="${s.c}" opacity="${s.o||1}"/>`}));
+ series.filter(s=>!bars.includes(s)).forEach(s=>{g+=`<polyline fill="none" stroke="${s.c}" stroke-width="2.5" ${s.dash?'stroke-dasharray="6 4"':''} points="${s.v.map((v,i)=>x(i)+','+y(v))}"/>`;
+  s.v.forEach((v,i)=>g+=`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${s.c}" stroke="var(--card)" stroke-width="2"/>`)});
+ labels.forEach((l,i)=>g+=`<rect x="${L+cw*i}" y="${T}" width="${cw}" height="${h-T-B}" fill="transparent" data-tip="${l}${series.map(s=>'\n'+s.n+': '+f(s.v[i],1)).join('')}"/>`);
+ return `<div class="legend">${series.map(s=>`<span><i class="sw" style="background:${s.c}"></i>${s.n}</span>`).join('')}</div><div class="chartbox"><svg viewBox="0 0 ${W} ${h}" role="img" aria-label="${series.map(s=>s.n).join(', ')}">${g}</svg></div>`;
+}
+const table=(head,rows)=>`<div class="scroll"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr class="${r.tot?'tot':''}"><td>${r[0]}</td>${r[1].map(c=>typeof c==='string'?`<td>${c}</td>`:`<td class="${c<-1e-9?'neg':''}">${f(c,r[2]||0)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+
+/* ---------- vistas ---------- */
+function vRes(d){
+ const rs=PLANS.map(p=>plan(p,d.D)), best=Math.min(...rs.map(r=>r.excel)), bi=rs.findIndex(r=>r.excel===best);
+ const j=sched();
+ const M=mrpBoth(d);
+ return `<div class="tiles">${PLANS.map((p,i)=>`<div class="tile ${i===bi?'best':''}"><div><i class="sw" style="background:${p.c}"></i><b>${p.n}</b></div><div class="big">${bs(rs[i].excel)}</div><div class="mut">costo total, ene–jun${i===bi?' · <b>el más barato</b>':''}</div><small class="mut">12 meses: ${bs(rs[i].year)}</small></div>`).join('')}</div>
+ <section class="card"><h2>Demanda y producción por plan</h2>${chart([{n:'Demanda',v:d.D,c:'var(--mut)',bar:true,o:.3},...PLANS.map((p,i)=>({n:p.n,v:rs[i].prod,c:p.c}))])}</section>
+ <section class="card"><h2>Inventario al cierre de cada mes</h2>${chart(PLANS.map((p,i)=>({n:p.n,v:rs[i].inv,c:p.c})))}</section>
+ <div class="tiles"><div class="tile"><b>Programación</b><div class="big">${j.ord.map(i=>i+1).join(' → ')}</div><div class="mut">Regla ${RULES[S.rule]}: tardanza ponderada ${f(j.wT)}</div></div>
+ <div class="tile"><b>Alfajores al año</b><div class="big">${f(sum(d.alf))}</div><div class="mut">${f(sum(M.alf['TAPAS'].gross))} kg de tapas</div></div>
+ <div class="tile"><b>Brownies al año</b><div class="big">${f(sum(d.bro))}</div><div class="mut">${f(sum(M.bro['MASA DE BROWNIE'].gross))} kg de masa</div></div></div>`;
+}
+function vPlan(d){
+ const pl=PLANS.find(p=>p.id===S.plan), r=plan(pl,d.D);
+ const out=r.rows.map((x,k)=>{
+  const vals=k===9?x.v.map((w,i)=>`<input type="number" min="0" id="w${i}" data-w="${i}" value="${w}" aria-label="Trabajadores ${MES[i]}">`):x.v;
+  const o=[x.n,[...vals,x.t],k===3?2:0]; if(k===15)o.tot=1; return o});
+ return `<div class="row">${PLANS.map(p=>`<button data-plan="${p.id}" aria-pressed="${p.id===S.plan}">${p.n}</button>`).join('')}</div>
+ <section class="card"><div class="row between"><h2>${pl.n}</h2><b>Total (ene–jun): ${bs(r.excel)}</b></div>${table(['Concepto',...MES,'Total'],out)}
+ <details><summary>Parámetros de costos y capacidad</summary><div class="params">${[['u','Unid./trabajador/día'],['w0','Trabajadores iniciales'],['sal','Costo por día (Bs)'],['hire','Contratar (Bs)'],['fire','Despedir (Bs)'],['hold','Almacenar (Bs/u/mes)'],['back','Atraso (Bs/u/mes)']].map(([k,l])=>`<label>${l}<input type="number" min="${k==='u'?1:0}" id="P${k}" data-p="${k}" value="${S.P[k]}"></label>`).join('')}</div></details></section>
+ <section class="card"><h3>Costo por mes (Bs)</h3>${chart([{n:'Mano de obra',v:r.labor,c:'var(--p1)'},{n:'Almacenaje + atrasos',v:r.store.map((v,i)=>v+r.back[i]),c:'var(--p2)'},{n:'Contratar + despedir',v:r.hc.map((v,i)=>v+r.fc[i]),c:'var(--p3)'}],{type:'bar'})}</section>`;
+}
+
+/* ---------- programación ---------- */
+const RULES={atc:'ATC',tpc:'TPC',tppc:'TPPC',spt:'SPT',edd:'EDD',opt:'Óptima',man:'manual'};
+function evalSeq(ord,wOver){let C=0;const rows=ord.map((i,k)=>{const [n,p,w,dd]=S.jobs[i];const st=C;C+=p;const T=Math.max(0,C-dd),ww=wOver?wOver[k]:w;return{i,n,p,st,C,d:dd,T,w:ww,wT:ww*T}});return{ord,rows,wT:sum(rows.map(r=>r.wT)),T:sum(rows.map(r=>r.T)),late:rows.filter(r=>r.T>0).length,flow:sum(rows.map(r=>r.C))/5,C}}
+function perms(a){return a.length<2?[a]:a.flatMap((x,i)=>perms([...a.slice(0,i),...a.slice(i+1)]).map(p=>[x,...p]))}
+function order(rule){
+ const J=S.jobs, id=[0,1,2,3,4], by=g=>id.slice().sort((a,b)=>g(a)-g(b)||a-b);
+ const pm=sum(J.map(j=>j[1]))/5;
+ if(rule==='atc')return by(i=>-(J[i][2]/J[i][1])*Math.pow(2.71,-Math.max(0,J[i][3]-J[i][1])/(2*pm)));
+ if(rule==='tpc')return S.corr?by(i=>J[i][1]):[0,1,2,4,3];
+ if(rule==='tppc')return by(i=>-J[i][2]);
+ if(rule==='spt')return by(i=>J[i][1]);
+ if(rule==='edd')return by(i=>J[i][3]);
+ if(rule==='man')return S.man||id;
+ return perms(id).reduce((b,p)=>evalSeq(p).wT<evalSeq(b).wT?p:b,id);
+}
+const run=rule=>evalSeq(order(rule), rule==='tpc'&&!S.corr?[1,2,5,3,4]:null);
+const sched=()=>run(S.rule);
+function ruleList(){return ['atc','tpc','tppc']}
+function vProg(){
+ const r=sched(), pm=sum(S.jobs.map(j=>j[1]))/5;
+ return `<div class="row">${[...ruleList(),'man'].map(k=>`<button data-rule="${k}" aria-pressed="${k===S.rule}">${RULES[k]}</button>`).join('')}</div>
+ <section class="card"><div class="row between"><h2>Gantt de la máquina, regla ${RULES[S.rule]}</h2><b>Tardanza ponderada: ${f(r.wT)}</b></div>
+ <div class="scroll"><div class="gantt">${r.rows.map(x=>`<div class="job ${x.T?'late':''}" style="flex:${x.p} 1 0;background-color:${JC[x.i]}" data-tip="${x.n}\nInicio ${f(x.st)} · Fin ${f(x.C)}\nEntrega ${f(x.d)} · Retraso ${f(x.T)}">${x.n}<small>${f(x.st)} a ${f(x.C)}</small></div>`).join('')}</div></div>
+ <div class="mut">La franja roja marca los trabajos que terminan tarde. Para armar tu propia secuencia, mueve los trabajos:</div>
+ <div class="seq">${r.ord.map((i,k)=>`<div><button data-mv="${k},-1" aria-label="Adelantar ${S.jobs[i][0]}">‹</button><b>${S.jobs[i][0]}</b><button data-mv="${k},1" aria-label="Atrasar ${S.jobs[i][0]}">›</button></div>`).join('')}</div>
+ ${table(['Trabajo','p','Inicio','C','d','T','w','w·T'],[...r.rows.map(x=>[x.n,[x.p,x.st,x.C,x.d,x.T,x.w,x.wT]]),Object.assign(['Total',['','','','',r.T,'',r.wT]],{tot:1})])}
+ <div class="mut">Makespan ${f(r.C)} · flujo promedio ${f(r.flow,1)} · ${r.late} trabajos tardíos</div></section>
+ <section class="card"><h3>Comparación de reglas</h3>${table(['Regla','Secuencia','Σ w·T','Σ T','Tardíos','Flujo prom.'],[...ruleList()].map(k=>{const x=run(k);return[RULES[k],[x.ord.map(i=>i+1).join('-'),x.wT,x.T,x.late,f(x.flow,1)]]}))}
+</section>
+ <section class="card"><h3>Índices ATC</h3>${table(['Trabajo','w/p','S+','K·pprom','S+/K·pprom','Y','p/w'],S.jobs.map(([n,p,w,dd],i)=>{const sl=Math.max(0,dd-p);return[`${i+1}. ${n}`,[w/p,sl,2*pm,sl/(2*pm),(w/p)*Math.pow(2.71,-sl/(2*pm)),p/w],3]}))}</section>
+ <section class="card"><h3>Datos de los trabajos (editables)</h3>${table(['Trabajo','Tiempo p','Peso w','Entrega d'],S.jobs.map((j,i)=>[`${i+1}. ${j[0]}`,[1,2,3].map(k=>`<input type="number" min="${k===1?1:0}" id="j${i}_${k}" data-j="${i},${k}" value="${j[k]}" aria-label="${j[0]}">`)]))}</section>`;
+}
+
+/* ---------- MRP ---------- */
+function items(p){return DATA[p].map((it,i)=>{const o=S.inv[p+i];return o?{...it,...o}:it})}
+function mrpBoth(d){const o={};for(const p of ['alf','bro']){const dem=p==='alf'?d.alf:d.bro, real=p==='alf'?RALF:RBRO;
+ const untouched=!S.corr&&!Object.keys(S.inv).some(k=>k.startsWith(p))&&dem.every((v,i)=>v===real[i]);
+ o[p]=mrp(items(p),dem,S.corr);
+ if(untouched)for(const n in o[p])Object.assign(o[p][n],CACHE[p][n]);}
+ return o}
+function vMrp(d){
+ const M=mrpBoth(d), p=S.prod, L=items(p), it=L[S.item], r=M[p][it.name], un=it.lvl?'kg':'u.';
+ const btn=i=>`<button data-item="${i}" aria-pressed="${i===S.item}">${L[i].name}</button>`;
+ const tree=`<div class="bom"><div class="grp">${btn(0)}</div>${L.map((x,i)=>x.lvl===1?`<div class="grp" style="padding-left:18px">${btn(i)}<span class="mut">→</span>${L.map((y,j)=>y.parent===x.name?btn(j):'').join('')}</div>`:'').join('')}</div>`;
+ const row=(n,v)=>[n,[...v],it.lvl?2:0];
+ const buy={};for(const q of ['alf','bro'])DATA[q].forEach(x=>{if(x.lvl===2){const k=x.name==='HUEVOS'?'HUEVO':x.name;buy[k]??=[0,0];buy[k][q==='alf'?0:1]+=sum(M[q][x.name].rel)+(S.corr?M[q][x.name].pre:0)}});
+ return `<div class="row"><button data-prod="alf" aria-pressed="${p==='alf'}">Alfajor proteico (110 g)</button><button data-prod="bro" aria-pressed="${p==='bro'}">Brownie proteico (100 g)</button></div>
+ <section class="card"><h2>Lista de materiales</h2><div class="mut">Toca un componente para ver su plan. Lote por lote, lead time de 1 mes.</div>${tree}</section>
+ <section class="card"><div class="row between"><h2>${it.name}</h2><div class="row"><label>Inventario inicial<input type="number" min="0" id="iinv" data-inv="inv" value="${it.inv}"></label><label>Stock de seguridad<input type="number" min="0" id="iss" data-inv="ss" value="${it.ss}"></label></div></div>
+ ${it.lvl?`<div class="mut">${f(it.fx,4)} kg por ${it.lvl===1?'unidad':'kg'} de ${it.parent.toLowerCase()}</div>`:''}
+ ${table([`(${un})`,...MES],[row('Necesidades brutas',r.gross),row('Recepciones programadas',r.rec),row('Disponible final',r.avail),row('Necesidades netas',r.net),row('Recepción de orden',r.net),Object.assign(row('Lanzamiento de orden',r.rel),{tot:1})])}
+ ${chart([{n:'Necesidades brutas',v:r.gross,c:p==='alf'?'var(--alf)':'var(--bro)',bar:true},{n:'Lanzamiento de orden',v:r.rel,c:'var(--p1)'}])}</section>
+ <section class="card"><h3>Compras de ingredientes del año (kg lanzados)</h3>${table(['Ingrediente','Alfajor','Brownie','Total'],Object.entries(buy).map(([n,[a,b]])=>[n,[a,b,a+b],1]))}
+</section>`;
+}
+
+const TABS={res:['Resumen',vRes],plan:['Plan de inventario',vPlan],prog:['Programación',vProg],mrp:['MRP',vMrp]};
+function render(){
+ const d=demand(), focus=document.activeElement?.id, y=scrollY;
+ $('#pct').value=S.pct;$('#mix').value=S.mix;$('#pctL').textContent=(S.pct>0?'+':'')+S.pct+' %';$('#mixL').textContent=`${S.mix} % alfajor, ${100-S.mix} % brownie`;
+ $('#months').innerHTML=d.D.map((v,i)=>`<label>${MES[i]}<input type="number" min="0" id="d${i}" data-d="${i}" value="${v}" class="${v!==REAL[i]?'ch':''}"></label>`).join('');
+ const t=sum(d.D),diff=t-sum(REAL);
+ $('#demSum').textContent=`Total anual: ${f(t)} unidades${diff?` (${diff>0?'+':''}${f(diff)} frente a tus datos)`:' (tus datos reales)'}.`;
+ $('#tabs').innerHTML=Object.entries(TABS).map(([k,[n]])=>`<button data-tab="${k}" aria-pressed="${k===S.tab}">${n}</button>`).join('');
+ $('#view').innerHTML=TABS[S.tab][1](d);
+ if(focus)document.getElementById(focus)?.focus({preventScroll:true});
+ scrollTo(0,y);$('#tip').hidden=true;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset;
+ if(b.id==='reset'){const c=S.corr,k={tab:S.tab,plan:S.plan,prod:S.prod,item:S.item};S=fresh();Object.assign(S,k,{corr:c});}
+ else if(a.tab)S.tab=a.tab; else if(a.plan)S.plan=a.plan; else if(a.prod){S.prod=a.prod;S.item=0;} else if(a.item!=null)S.item=+a.item;
+ else if(a.rule){if(a.rule==='man')S.man=sched().ord.slice();S.rule=a.rule;}
+ else if(a.mv){const [k,dx]=a.mv.split(',').map(Number),o=sched().ord.slice();if(k+dx<0||k+dx>4)return;[o[k],o[k+dx]]=[o[k+dx],o[k]];S.man=o;S.rule='man';}
+ render();});
+document.addEventListener('change',e=>{const t=e.target,a=t.dataset;if(t.type==='range')return;
+ const v=Math.max(0,+t.value||0);
+ if(a.d!=null){const cur=demand().D;S.base=cur;S.pct=0;S.base[+a.d]=Math.round(v);}
+ else if(a.w!=null)S.ov[S.plan+a.w]=Math.round(v);
+ else if(a.p){S.P[a.p]=a.p==='u'?Math.max(1,v):v;}
+ else if(a.j){const [i,k]=a.j.split(',').map(Number);S.jobs[i][k]=k===1?Math.max(1,v):v;}
+ else if(a.inv){const key=S.prod+S.item;S.inv[key]={...S.inv[key],[a.inv]:v};}
+ setTimeout(render,0);});
+$('#pct').addEventListener('input',e=>{S.pct=+e.target.value;S.ov={};render()});
+$('#mix').addEventListener('input',e=>{S.mix=+e.target.value;render()});
+document.addEventListener('pointermove',e=>{const el=e.target.closest?.('[data-tip]'),t=$('#tip');if(!el){t.hidden=true;return}t.textContent=el.dataset.tip;t.hidden=false;t.style.left=Math.min(e.clientX+12,innerWidth-t.offsetWidth-8)+'px';t.style.top=Math.max(8,e.clientY-t.offsetHeight-10)+'px';});
+render();
+</script>
+
+</body></html>
